@@ -1,5 +1,6 @@
 package employees;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,7 +22,7 @@ public class EmployeeController {
     }
 
     @PostMapping
-    public Mono<ResponseEntity<EmployeeDto>> createEmployee(@RequestBody Mono<EmployeeDto> employee) {
+    public Mono<ResponseEntity<EmployeeDto>> createEmployee(@Valid @RequestBody Mono<EmployeeDto> employee) {
         return employeeService
                 .createEmployee(employee)
                 .map(e -> ResponseEntity.created(URI.create(
@@ -39,7 +40,7 @@ public class EmployeeController {
     }
 
     @PutMapping("/{id}")
-    public Mono<ResponseEntity<EmployeeDto>> updateEmployee(@PathVariable("id") long id, @RequestBody Mono<EmployeeDto> employee) {
+    public Mono<ResponseEntity<EmployeeDto>> updateEmployee(@PathVariable("id") long id, @Valid @RequestBody Mono<EmployeeDto> employee) {
         return employeeService
                 .updateEmployee(id, employee)
                 .map(ResponseEntity::ok)
