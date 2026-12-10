@@ -18,6 +18,12 @@ public class EmployeeService {
 
     public Mono<EmployeeDto> createEmployee(Mono<EmployeeDto> employee) {
         return employee
+
+                .flatMap(dto -> employeeRepository.existsByName(dto.name())
+                        .flatMap(exists -> exists ?
+                                Mono.error(new EmployeeAlreadyExistsException("Already exists: " + dto.name())) :
+                                Mono.just(dto)
+                                ))
                 .map(EmployeeService::createEmployee)
                 .flatMap(employeeRepository::save)
                 .map(EmployeeService::toDto);

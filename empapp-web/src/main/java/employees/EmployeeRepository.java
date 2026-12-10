@@ -14,4 +14,6 @@ public interface EmployeeRepository extends R2dbcRepository<Employee, Long> {
 
     @Query("select id, name from employees where id = :id")
     Mono<EmployeeDto> findDtoById(@Param("id") long id);
+
+    Mono<Boolean> existsByName(String name);
 }

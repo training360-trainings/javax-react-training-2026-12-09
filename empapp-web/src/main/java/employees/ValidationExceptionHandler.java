@@ -31,4 +31,16 @@ public class ValidationExceptionHandler {
                    return problemDetail;
                 });
     }
+
+    @ExceptionHandler
+    public Mono<ProblemDetail> handle(EmployeeAlreadyExistsException exception) {
+        return Mono.just(exception)
+                .map(e -> {
+                    var problemDetail = ProblemDetail.forStatusAndDetail(
+                            HttpStatus.BAD_REQUEST, e.getMessage()
+                    );
+                    problemDetail.setTitle("Already exists");
+                    return problemDetail;
+                });
+    }
 }
