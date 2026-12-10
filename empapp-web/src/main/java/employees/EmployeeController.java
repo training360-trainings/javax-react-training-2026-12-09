@@ -21,4 +21,19 @@ public class EmployeeController {
     public Mono<EmployeeDto> createEmployee(@RequestBody Mono<EmployeeDto> employee) {
         return employeeService.createEmployee(employee);
     }
+
+    @GetMapping("/{id}")
+    public Mono<EmployeeDto> findEmployeeById(@PathVariable("id") long id) {
+        return employeeService.findEmployeeById(id);
+    }
+
+    @PutMapping("/{id}")
+    public Mono<EmployeeDto> updateEmployee(@PathVariable("id") long id, @RequestBody Mono<EmployeeDto> employee) {
+        return employeeService.updateEmployee(employee);
+    }
+
+    @DeleteMapping("/{id}")
+    public Mono<Void> deleteEmployee(@PathVariable("id") long id) {
+        return employeeService.deleteEmployee(id);
+    }
 }
