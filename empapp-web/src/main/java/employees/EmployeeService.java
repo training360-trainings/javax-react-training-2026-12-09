@@ -13,8 +13,7 @@ public class EmployeeService {
 
     public Flux<EmployeeDto> listEmployees() {
         return employeeRepository
-                .findAll()
-                .map(EmployeeService::toDto);
+                .findAllDto();
     }
 
     public Mono<EmployeeDto> createEmployee(Mono<EmployeeDto> employee) {
@@ -26,8 +25,7 @@ public class EmployeeService {
 
     public Mono<EmployeeDto> findEmployeeById(long id) {
         return employeeRepository
-                .findById(id)
-                .map(EmployeeService::toDto);
+                .findDtoById(id);
     }
 
     public Mono<EmployeeDto> updateEmployee(long id, Mono<EmployeeDto> employee) {

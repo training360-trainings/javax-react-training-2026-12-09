@@ -10,7 +10,7 @@ Content-Type: application/json
 }
 
 ### Find by id
-GET http://localhost:8080/api/employees/3000
+GET http://localhost:8080/api/employees/1
 
 ### Update
 PUT http://localhost:8080/api/employees/3000
