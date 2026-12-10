@@ -1,6 +1,8 @@
 package employees;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -11,11 +13,13 @@ public class EmployeeService {
 
     private final EmployeeRepository employeeRepository;
 
+    @Cacheable(cacheNames = "employees")
     public Flux<EmployeeDto> listEmployees() {
         return employeeRepository
                 .findAllDto();
     }
 
+    @CacheEvict(cacheNames = "employees", allEntries = true)
     public Mono<EmployeeDto> createEmployee(Mono<EmployeeDto> employee) {
         return employee
 
@@ -34,6 +38,7 @@ public class EmployeeService {
                 .findDtoById(id);
     }
 
+    @CacheEvict(cacheNames = "employees", allEntries = true)
     public Mono<EmployeeDto> updateEmployee(long id, Mono<EmployeeDto> employee) {
         return employeeRepository
                 .findById(id)
@@ -42,6 +47,7 @@ public class EmployeeService {
                 .map(EmployeeService::toDto);
     }
 
+    @CacheEvict(cacheNames = "employees", allEntries = true)
     public Mono<EmployeeDto> deleteEmployee(long id) {
         return employeeRepository
                 .findById(id)
