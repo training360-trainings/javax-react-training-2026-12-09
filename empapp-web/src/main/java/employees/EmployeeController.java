@@ -1,7 +1,6 @@
 package employees;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
@@ -40,13 +39,18 @@ public class EmployeeController {
     }
 
     @PutMapping("/{id}")
-    public Mono<EmployeeDto> updateEmployee(@PathVariable("id") long id, @RequestBody Mono<EmployeeDto> employee) {
-        return employeeService.updateEmployee(employee);
+    public Mono<ResponseEntity<EmployeeDto>> updateEmployee(@PathVariable("id") long id, @RequestBody Mono<EmployeeDto> employee) {
+        return employeeService
+                .updateEmployee(id, employee)
+                .map(ResponseEntity::ok)
+                .defaultIfEmpty(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public Mono<Void> deleteEmployee(@PathVariable("id") long id) {
-        return employeeService.deleteEmployee(id);
+    public Mono<ResponseEntity<Void>> deleteEmployee(@PathVariable("id") long id) {
+        return employeeService
+                .deleteEmployee(id)
+                .map(e -> ResponseEntity.noContent().<Void>build())
+                .defaultIfEmpty(ResponseEntity.notFound().build());
     }
 }

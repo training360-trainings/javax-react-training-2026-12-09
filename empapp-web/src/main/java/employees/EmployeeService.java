@@ -30,15 +30,19 @@ public class EmployeeService {
                 .map(EmployeeService::toDto);
     }
 
-    public Mono<EmployeeDto> updateEmployee(Mono<EmployeeDto> employee) {
-        return employee
-                .map(EmployeeService::toEntity)
+    public Mono<EmployeeDto> updateEmployee(long id, Mono<EmployeeDto> employee) {
+        return employeeRepository
+                .findById(id)
+                .zipWith(employee, (existing, dto) -> new Employee(existing.id(), dto.name()))
                 .flatMap(employeeRepository::save)
                 .map(EmployeeService::toDto);
     }
 
-    public Mono<Void> deleteEmployee(long id) {
-        return employeeRepository.deleteById(id);
+    public Mono<EmployeeDto> deleteEmployee(long id) {
+        return employeeRepository
+                .findById(id)
+                .flatMap(e -> employeeRepository.delete(e).thenReturn(e))
+                .map(EmployeeService::toDto);
     }
 
     private static Employee createEmployee(EmployeeDto e) {
@@ -48,10 +52,5 @@ public class EmployeeService {
     private static EmployeeDto toDto(Employee e) {
         return new EmployeeDto(e.id(), e.name());
     }
-
-    private static Employee toEntity(EmployeeDto e) {
-        return new Employee(e.id(), e.name());
-    }
-
 
 }
