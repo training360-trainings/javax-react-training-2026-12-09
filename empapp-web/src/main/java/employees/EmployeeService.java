@@ -3,6 +3,7 @@ package employees;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 @Service
 @RequiredArgsConstructor
@@ -13,6 +14,22 @@ public class EmployeeService {
     public Flux<EmployeeDto> listEmployees() {
         return employeeRepository
                 .findAll()
-                .map(e -> new EmployeeDto(e.id(), e.name()));
+                .map(EmployeeService::toDto);
     }
+
+    public Mono<EmployeeDto> createEmployee(Mono<EmployeeDto> employee) {
+        return employee
+                .map(EmployeeService::createEmployee)
+                .flatMap(employeeRepository::save)
+                .map(EmployeeService::toDto);
+    }
+
+    private static Employee createEmployee(EmployeeDto e) {
+        return Employee.createEmployee(e.name());
+    }
+
+    private static EmployeeDto toDto(Employee e) {
+        return new EmployeeDto(e.id(), e.name());
+    }
+
 }
