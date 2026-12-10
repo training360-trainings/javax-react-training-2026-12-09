@@ -21,12 +21,12 @@ Content-Type: application/json
 GET http://localhost:8080/api/employees/1
 
 ### Update
-PUT http://localhost:8080/api/employees/3000
+PUT http://localhost:8080/api/employees/1
 Content-Type: application/json
 
 {
-  "id": 3000,
-  "name": "Jane Doe"
+  "id": 1,
+  "name": "Jack Doe"
 }
 
 ### Delete

@@ -3,6 +3,7 @@ package employees;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -13,13 +14,15 @@ public class EmployeeService {
 
     private final EmployeeRepository employeeRepository;
 
-    @Cacheable(cacheNames = "employees")
+    private final ReactiveRedisTemplate<Long, EmployeeDto> redisTemplate;
+
+//    @Cacheable(cacheNames = "employees")
     public Flux<EmployeeDto> listEmployees() {
         return employeeRepository
                 .findAllDto();
     }
 
-    @CacheEvict(cacheNames = "employees", allEntries = true)
+//    @CacheEvict(cacheNames = "employees", allEntries = true)
     public Mono<EmployeeDto> createEmployee(Mono<EmployeeDto> employee) {
         return employee
 
@@ -34,20 +37,28 @@ public class EmployeeService {
     }
 
     public Mono<EmployeeDto> findEmployeeById(long id) {
-        return employeeRepository
-                .findDtoById(id);
+        return redisTemplate
+                .opsForValue()
+                .get(id)
+                .switchIfEmpty(
+                        employeeRepository.findDtoById(id)
+                                .flatMap(dto -> redisTemplate.opsForValue().set(id, dto)
+                                .thenReturn(dto))
+                );
     }
 
-    @CacheEvict(cacheNames = "employees", allEntries = true)
+//    @CacheEvict(cacheNames = "employees", allEntries = true)
     public Mono<EmployeeDto> updateEmployee(long id, Mono<EmployeeDto> employee) {
         return employeeRepository
                 .findById(id)
                 .zipWith(employee, (existing, dto) -> new Employee(existing.id(), dto.name()))
                 .flatMap(employeeRepository::save)
-                .map(EmployeeService::toDto);
+                .map(EmployeeService::toDto)
+                .flatMap(dto -> redisTemplate.opsForValue().set(id, dto)
+                        .thenReturn(dto));
     }
 
-    @CacheEvict(cacheNames = "employees", allEntries = true)
+//    @CacheEvict(cacheNames = "employees", allEntries = true)
     public Mono<EmployeeDto> deleteEmployee(long id) {
         return employeeRepository
                 .findById(id)
